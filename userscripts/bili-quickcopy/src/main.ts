@@ -16,9 +16,8 @@ const prefixes: PrefixOption[] = [
 
 function getQueryString(name: string): string | null {
   const reg = new RegExp(`(^|&)${name}=([^&]*)(&|$)`, 'i');
-  const result = window.location.search.slice(1).match(reg);
-  if (!result) return null;
-  return decodeURIComponent(result[2]);
+  const value = window.location.search.slice(1).match(reg)?.[2];
+  return value === undefined ? null : decodeURIComponent(value);
 }
 
 function getUrlParameter(): string {
@@ -29,11 +28,11 @@ function getUrlParameter(): string {
   const live = liveRe.exec(window.location.pathname);
 
   let parameter = '';
-  if (video && video.length === 2) {
+  if (video?.[1]) {
     parameter = video[1];
     const page = getQueryString('p');
     if (page) parameter = `${parameter}/${page}`;
-  } else if (live && live.length === 2) {
+  } else if (live?.[1]) {
     parameter = live[1];
   }
 

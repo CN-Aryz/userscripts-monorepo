@@ -25,15 +25,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # If changesets are pending -> opens/updates a "Version Packages" PR
-      # (hasChangesets = true). When that PR is merged the next run has NO
-      # pending changesets (hasChangesets = false) -> we build & ship.
+      # Build dist after the version PR consumes the pending changesets.
       - name: Version
         id: changesets
         uses: changesets/action@v1
         with:
           version: pnpm changeset version
-          commit: "chore: version packages [skip ci]"
+          commit: "chore: version packages"
           title: "chore: version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,12 +44,9 @@ jobs:
           key: turbo-release-${{ github.sha }}
           restore-keys: turbo-release-
 
-      # Plain `build` (NOT --affected): turbo's cache restores unchanged
-      # packages instantly; only packages whose inputs changed (e.g. a bumped
-      # version in package.json) actually rebuild.
-      - name: Build
+      - name: Build userscripts
         if: steps.changesets.outputs.hasChangesets == 'false'
-        run: pnpm turbo run build
+        run: pnpm build
 
       - name: Commit dist
         if: steps.changesets.outputs.hasChangesets == 'false'

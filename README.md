@@ -50,9 +50,8 @@
 2. `release.yml` 里 `changesets/action` 检测到待发布变更 → 自动开/更新一个
    **“Version Packages” PR**（`hasChangesets == true`，此时不构建）。
 3. 合并该 PR → `main`。此时已无待发布变更（`hasChangesets == false`），工作流：
-   - `pnpm turbo run build`（**不加 `--affected`**，靠缓存跳过未变包；版本号变了的包才真正重建）；
-   - `git add userscripts/*/dist`，`git diff --staged --quiet` 判空后提交
-     `chore: build userscripts [skip ci]` 并 push。
+   - 执行 `pnpm build`，从 Turbo 缓存恢复未变的包；
+   - 提交更新后的 `dist` 产物。
 4. 油猴根据 `@updateURL`（指向轻量的 `*.meta.js`）发现新版本，从 `@downloadURL`
    （`*.user.js`）拉取更新。
 

@@ -1,4 +1,5 @@
 import { copyText } from '@repo/shared';
+import { unsafeWindow } from 'vite-plugin-monkey/dist/client';
 
 type UrlListContainer = {
   url_list?: string[];
@@ -79,7 +80,7 @@ let lastObservedHref = '';
 
 function getTargetWindow(): Window & typeof globalThis {
   if (typeof unsafeWindow !== 'undefined') {
-    return unsafeWindow as Window & typeof globalThis;
+    return unsafeWindow;
   }
   return window;
 }
@@ -126,9 +127,7 @@ function pickPreferredUrl(urlList: string[] | undefined): string | null {
   if (!Array.isArray(urlList)) return null;
 
   const cleaned = urlList.filter((url): url is string => Boolean(url));
-  if (cleaned.length === 0) return null;
-
-  return cleaned.find((url) => url.includes('/aweme/v1/play/?')) ?? cleaned[0];
+  return cleaned.find((url) => url.includes('/aweme/v1/play/?')) ?? cleaned[0] ?? null;
 }
 
 function getMostCompatiblePlayUrl(
