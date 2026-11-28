@@ -50,7 +50,7 @@
     { label: "纯K", prefix: "http://ckapi.sevenbrothers.cn/bili/api?id=" },
     { label: "api xin", prefix: "http://api.xin.moe/" },
     { label: "夜", prefix: "https://biliplayer.91vrchat.com/player/?url={url}" },
-    { label: "Aryz", prefix: "https://vrc.aryz.dpdns.org/bilibili/" }
+    { label: "Aryz", prefix: "https://vrc.aryz.win/bilibili/" }
   ];
   function getQueryString(name) {
     const reg = new RegExp(`(^|&)${name}=([^&]*)(&|$)`, "i");

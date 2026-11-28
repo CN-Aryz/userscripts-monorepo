@@ -51,7 +51,7 @@
     "/aweme/v1/web/tab/feed/",
     "/aweme/v2/web/module/feed/"
   ];
-  const DIRECT_LINK_PREFIX = "https://vrc.aryz.dpdns.org/douyin/";
+  const DIRECT_LINK_PREFIX = "https://vrc.aryz.win/douyin/";
   const MAIN_BUTTON_TEXT_DEFAULT = "复制抖音链接给VRChat使用";
   const MAIN_BUTTON_SUCCESS = "复制成功";
   const MAIN_BUTTON_FAILED = "复制失败";
