@@ -1,4 +1,4 @@
-import { copyText } from "@repo/shared";
+import { copyText } from '@repo/shared';
 
 type UrlListContainer = {
   url_list?: string[];
@@ -32,13 +32,13 @@ type AwemeFeedResponse = {
   }>;
 };
 
-type DouyinApiType = "detail" | "feed";
+type DouyinApiType = 'detail' | 'feed';
 
 type TrackedXHR = XMLHttpRequest & {
   __douyinRequestUrl?: string;
 };
 
-type CopyMode = "play" | "direct";
+type CopyMode = 'play' | 'direct';
 
 type CopyOption = {
   label: string;
@@ -46,25 +46,25 @@ type CopyOption = {
   disabled: boolean;
 };
 
-const ROOT_ID = "aryz-douyin-copy-root";
-const AWEME_DETAIL_PATH = "/aweme/v1/web/aweme/detail/";
+const ROOT_ID = 'aryz-douyin-copy-root';
+const AWEME_DETAIL_PATH = '/aweme/v1/web/aweme/detail/';
 const AWEME_FEED_PATHS = [
-  "/aweme/v1/web/tab/feed/",
-  "/aweme/v2/web/module/feed/",
+  '/aweme/v1/web/tab/feed/',
+  '/aweme/v2/web/module/feed/',
 ];
 
-const DIRECT_LINK_PREFIX = "https://vrc.aryz.dpdns.org/douyin/";
-const MAIN_BUTTON_TEXT_DEFAULT = "复制抖音链接给VRChat使用";
-const MAIN_BUTTON_SUCCESS = "复制成功";
-const MAIN_BUTTON_FAILED = "复制失败";
-const MAIN_BUTTON_IDLE_BG = "#fe2c55";
-const MENU_LABEL_PLAY_READY = "复制直链";
-const MENU_LABEL_PLAY_NO_VIDEO = "复制直链（未识别视频ID）";
-const MENU_LABEL_PLAY_WAITING = "复制直链（等待解析）";
-const MENU_LABEL_DIRECT_READY = "复制解析链接（推荐）";
-const MENU_LABEL_DIRECT_WAITING = "复制解析链接（未识别视频ID）";
-const FLASH_NO_VIDEO_ID = "未识别到当前视频ID";
-const FLASH_PLAY_WAITING = "播放链接还没准备好";
+const DIRECT_LINK_PREFIX = 'https://vrc.aryz.win/douyin/';
+const MAIN_BUTTON_TEXT_DEFAULT = '复制抖音链接给VRChat使用';
+const MAIN_BUTTON_SUCCESS = '复制成功';
+const MAIN_BUTTON_FAILED = '复制失败';
+const MAIN_BUTTON_IDLE_BG = '#fe2c55';
+const MENU_LABEL_PLAY_READY = '复制直链';
+const MENU_LABEL_PLAY_NO_VIDEO = '复制直链（未识别视频ID）';
+const MENU_LABEL_PLAY_WAITING = '复制直链（等待解析）';
+const MENU_LABEL_DIRECT_READY = '复制解析链接（推荐）';
+const MENU_LABEL_DIRECT_WAITING = '复制解析链接（未识别视频ID）';
+const FLASH_NO_VIDEO_ID = '未识别到当前视频ID';
+const FLASH_PLAY_WAITING = '播放链接还没准备好';
 
 const playableUrlByAwemeId = new Map<string, string>();
 
@@ -75,17 +75,17 @@ let mainButtonEl: HTMLDivElement | null = null;
 let menuEl: HTMLDivElement | null = null;
 let hideMenuTimer: number | null = null;
 let resetMainButtonTimer: number | null = null;
-let lastObservedHref = "";
+let lastObservedHref = '';
 
 function getTargetWindow(): Window & typeof globalThis {
-  if (typeof unsafeWindow !== "undefined") {
+  if (typeof unsafeWindow !== 'undefined') {
     return unsafeWindow as Window & typeof globalThis;
   }
   return window;
 }
 
 function getCurrentAwemeId(): string | null {
-  const modalId = new URLSearchParams(location.search).get("modal_id");
+  const modalId = new URLSearchParams(location.search).get('modal_id');
   if (modalId && /^\d+$/.test(modalId)) return modalId;
 
   const pathMatch = location.pathname.match(/\/video\/(\d+)/);
@@ -95,7 +95,7 @@ function getCurrentAwemeId(): string | null {
     '[data-e2e="feed-active-video"]',
   );
   if (feedActiveVideo) {
-    const vid = feedActiveVideo.getAttribute("data-e2e-vid");
+    const vid = feedActiveVideo.getAttribute('data-e2e-vid');
     if (vid && /^\d+$/.test(vid)) return vid;
   }
 
@@ -114,10 +114,10 @@ function getDouyinApiInfo(
 
   if (!/(\.|^)douyin\.com$/i.test(url.hostname)) return null;
   if (url.pathname.startsWith(AWEME_DETAIL_PATH)) {
-    return { url, type: "detail" };
+    return { url, type: 'detail' };
   }
   if (AWEME_FEED_PATHS.some((path) => url.pathname.startsWith(path))) {
-    return { url, type: "feed" };
+    return { url, type: 'feed' };
   }
   return null;
 }
@@ -128,7 +128,7 @@ function pickPreferredUrl(urlList: string[] | undefined): string | null {
   const cleaned = urlList.filter((url): url is string => Boolean(url));
   if (cleaned.length === 0) return null;
 
-  return cleaned.find((url) => url.includes("/aweme/v1/play/?")) ?? cleaned[0];
+  return cleaned.find((url) => url.includes('/aweme/v1/play/?')) ?? cleaned[0];
 }
 
 function getMostCompatiblePlayUrl(
@@ -143,7 +143,7 @@ function getMostCompatiblePlayUrl(
   const mp4H264Rates = (video.bit_rate ?? [])
     .filter(
       (item) =>
-        item.format === "mp4" && item.is_h265 !== 1 && item.is_bytevc1 !== 1,
+        item.format === 'mp4' && item.is_h265 !== 1 && item.is_bytevc1 !== 1,
     )
     .sort((a, b) => (b.bit_rate ?? 0) - (a.bit_rate ?? 0));
 
@@ -207,14 +207,14 @@ function getCopyOptions(): CopyOption[] {
   return [
     {
       label: playLabel,
-      mode: "play",
+      mode: 'play',
       disabled: !currentAwemeId || !currentPlayUrl,
     },
     {
       label: currentAwemeId
         ? MENU_LABEL_DIRECT_READY
         : MENU_LABEL_DIRECT_WAITING,
-      mode: "direct",
+      mode: 'direct',
       disabled: !currentAwemeId,
     },
   ];
@@ -222,26 +222,26 @@ function getCopyOptions(): CopyOption[] {
 
 function hideMenu() {
   if (!menuEl) return;
-  menuEl.style.display = "none";
+  menuEl.style.display = 'none';
 }
 
 async function onCopyClick(mode: CopyMode) {
   hideMenu();
 
-  let target = "";
-  if (mode === "play") {
+  let target = '';
+  if (mode === 'play') {
     if (!currentAwemeId) {
-      flashMainButtonLabel(FLASH_NO_VIDEO_ID, "#9ca3af");
+      flashMainButtonLabel(FLASH_NO_VIDEO_ID, '#9ca3af');
       return;
     }
     if (!currentPlayUrl) {
-      flashMainButtonLabel(FLASH_PLAY_WAITING, "#9ca3af");
+      flashMainButtonLabel(FLASH_PLAY_WAITING, '#9ca3af');
       return;
     }
     target = currentPlayUrl;
   } else {
     if (!currentAwemeId) {
-      flashMainButtonLabel(FLASH_NO_VIDEO_ID, "#9ca3af");
+      flashMainButtonLabel(FLASH_NO_VIDEO_ID, '#9ca3af');
       return;
     }
     target = `${DIRECT_LINK_PREFIX}${currentAwemeId}`;
@@ -251,37 +251,37 @@ async function onCopyClick(mode: CopyMode) {
     const success = await copyText(target);
     flashMainButtonLabel(
       success ? MAIN_BUTTON_SUCCESS : MAIN_BUTTON_FAILED,
-      success ? "#16a34a" : "#dc2626",
+      success ? '#16a34a' : '#dc2626',
     );
   } catch {
-    flashMainButtonLabel(MAIN_BUTTON_FAILED, "#dc2626");
+    flashMainButtonLabel(MAIN_BUTTON_FAILED, '#dc2626');
   }
 }
 
 function renderMenuOptions() {
   if (!menuEl) return;
 
-  menuEl.innerHTML = "";
+  menuEl.innerHTML = '';
   const options = getCopyOptions();
 
   for (const [index, option] of options.entries()) {
-    const item = document.createElement("div");
+    const item = document.createElement('div');
     item.textContent = option.label;
-    item.style.padding = "8px 12px";
-    item.style.cursor = option.disabled ? "not-allowed" : "pointer";
-    item.style.color = option.disabled ? "#9ca3af" : "#333";
+    item.style.padding = '8px 12px';
+    item.style.cursor = option.disabled ? 'not-allowed' : 'pointer';
+    item.style.color = option.disabled ? '#9ca3af' : '#333';
     if (index !== options.length - 1) {
-      item.style.borderBottom = "1px solid #eee";
+      item.style.borderBottom = '1px solid #eee';
     }
 
-    item.addEventListener("mouseover", () => {
-      item.style.background = option.disabled ? "#FFF" : "#f5f5f5";
+    item.addEventListener('mouseover', () => {
+      item.style.background = option.disabled ? '#FFF' : '#f5f5f5';
     });
-    item.addEventListener("mouseout", () => {
-      item.style.background = "#FFF";
+    item.addEventListener('mouseout', () => {
+      item.style.background = '#FFF';
     });
 
-    item.addEventListener("click", () => {
+    item.addEventListener('click', () => {
       void onCopyClick(option.mode);
     });
 
@@ -310,47 +310,47 @@ function updateCurrentVideoState() {
 function mount() {
   if (document.getElementById(ROOT_ID)) return;
 
-  const containerDiv = document.createElement("div");
+  const containerDiv = document.createElement('div');
   containerDiv.id = ROOT_ID;
-  containerDiv.style.position = "fixed";
-  containerDiv.style.left = "12px";
-  containerDiv.style.bottom = "12px";
-  containerDiv.style.zIndex = "999999";
-  containerDiv.style.fontFamily = "sans-serif";
-  containerDiv.style.fontSize = "16px";
-  containerDiv.style.lineHeight = "16px";
+  containerDiv.style.position = 'fixed';
+  containerDiv.style.left = '12px';
+  containerDiv.style.bottom = '12px';
+  containerDiv.style.zIndex = '999999';
+  containerDiv.style.fontFamily = 'sans-serif';
+  containerDiv.style.fontSize = '16px';
+  containerDiv.style.lineHeight = '16px';
 
-  const mainButton = document.createElement("div");
-  mainButton.style.boxSizing = "border-box";
-  mainButton.style.display = "flex";
-  mainButton.style.justifyContent = "center";
-  mainButton.style.alignItems = "center";
-  mainButton.style.whiteSpace = "nowrap";
-  mainButton.style.overflow = "hidden";
-  mainButton.style.textOverflow = "ellipsis";
+  const mainButton = document.createElement('div');
+  mainButton.style.boxSizing = 'border-box';
+  mainButton.style.display = 'flex';
+  mainButton.style.justifyContent = 'center';
+  mainButton.style.alignItems = 'center';
+  mainButton.style.whiteSpace = 'nowrap';
+  mainButton.style.overflow = 'hidden';
+  mainButton.style.textOverflow = 'ellipsis';
   mainButton.style.background = MAIN_BUTTON_IDLE_BG;
-  mainButton.style.color = "#FFF";
-  mainButton.style.padding = "8px 10px";
-  mainButton.style.borderRadius = "10px";
-  mainButton.style.cursor = "pointer";
-  mainButton.style.transition = "all 0.2s ease";
-  mainButton.style.boxShadow = "0 6px 20px rgba(0, 0, 0, 0.25)";
+  mainButton.style.color = '#FFF';
+  mainButton.style.padding = '8px 10px';
+  mainButton.style.borderRadius = '10px';
+  mainButton.style.cursor = 'pointer';
+  mainButton.style.transition = 'all 0.2s ease';
+  mainButton.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.25)';
 
-  const dropdown = document.createElement("div");
-  dropdown.style.position = "absolute";
-  dropdown.style.bottom = "100%";
-  dropdown.style.left = "0";
-  dropdown.style.marginBottom = "4px";
-  dropdown.style.background = "#FFF";
-  dropdown.style.border = "1px solid #ccc";
-  dropdown.style.borderRadius = "6px";
-  dropdown.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
-  dropdown.style.display = "none";
-  dropdown.style.flexDirection = "column";
-  dropdown.style.minWidth = "220px";
-  dropdown.style.fontSize = "14px";
-  dropdown.style.color = "#333";
-  dropdown.style.overflow = "hidden";
+  const dropdown = document.createElement('div');
+  dropdown.style.position = 'absolute';
+  dropdown.style.bottom = '100%';
+  dropdown.style.left = '0';
+  dropdown.style.marginBottom = '4px';
+  dropdown.style.background = '#FFF';
+  dropdown.style.border = '1px solid #ccc';
+  dropdown.style.borderRadius = '6px';
+  dropdown.style.boxShadow = '0 2px 6px rgba(0,0,0,0.2)';
+  dropdown.style.display = 'none';
+  dropdown.style.flexDirection = 'column';
+  dropdown.style.minWidth = '220px';
+  dropdown.style.fontSize = '14px';
+  dropdown.style.color = '#333';
+  dropdown.style.overflow = 'hidden';
 
   containerDiv.append(mainButton, dropdown);
   document.body.appendChild(containerDiv);
@@ -359,21 +359,21 @@ function mount() {
   menuEl = dropdown;
   syncCopyUi();
 
-  mainButton.addEventListener("click", () => {
+  mainButton.addEventListener('click', () => {
     if (!menuEl) return;
-    menuEl.style.display = menuEl.style.display === "flex" ? "none" : "flex";
+    menuEl.style.display = menuEl.style.display === 'flex' ? 'none' : 'flex';
   });
 
-  containerDiv.addEventListener("mouseenter", () => {
+  containerDiv.addEventListener('mouseenter', () => {
     if (hideMenuTimer) {
       clearTimeout(hideMenuTimer);
       hideMenuTimer = null;
     }
     if (!menuEl) return;
-    menuEl.style.display = "flex";
+    menuEl.style.display = 'flex';
   });
 
-  containerDiv.addEventListener("mouseleave", () => {
+  containerDiv.addEventListener('mouseleave', () => {
     hideMenuTimer = window.setTimeout(() => {
       hideMenu();
       hideMenuTimer = null;
@@ -387,7 +387,7 @@ function mountWhenReady() {
     return;
   }
 
-  window.addEventListener("DOMContentLoaded", mount, { once: true });
+  window.addEventListener('DOMContentLoaded', mount, { once: true });
 }
 
 function cacheAwemeVideo(
@@ -411,10 +411,10 @@ function cachePlayableUrl(requestUrl: string, payload: unknown) {
   const apiInfo = getDouyinApiInfo(requestUrl);
   if (!apiInfo) return;
 
-  if (apiInfo.type === "detail") {
+  if (apiInfo.type === 'detail') {
     const response = payload as AwemeDetailResponse;
     const awemeId =
-      apiInfo.url.searchParams.get("aweme_id") ||
+      apiInfo.url.searchParams.get('aweme_id') ||
       response.aweme_detail?.aweme_id;
     cacheAwemeVideo(awemeId, response.aweme_detail?.video);
     return;
@@ -431,23 +431,23 @@ function cachePlayableUrl(requestUrl: string, payload: unknown) {
 
 function installFetchInterceptor() {
   const targetWindow = getTargetWindow();
-  if (typeof targetWindow.fetch !== "function") return;
+  if (typeof targetWindow.fetch !== 'function') return;
 
   const originalFetch = targetWindow.fetch.bind(targetWindow);
   targetWindow.fetch = (async (...args: Parameters<typeof fetch>) => {
     const response = await originalFetch(...args);
 
-    let requestUrl = "";
+    let requestUrl = '';
     const requestInfo = args[0];
-    if (typeof requestInfo === "string") {
+    if (typeof requestInfo === 'string') {
       requestUrl = requestInfo;
     } else if (
       requestInfo &&
-      typeof requestInfo === "object" &&
-      "url" in requestInfo
+      typeof requestInfo === 'object' &&
+      'url' in requestInfo
     ) {
       const maybeUrl = (requestInfo as { url?: unknown }).url;
-      if (typeof maybeUrl === "string") requestUrl = maybeUrl;
+      if (typeof maybeUrl === 'string') requestUrl = maybeUrl;
     }
 
     if (requestUrl && getDouyinApiInfo(requestUrl)) {
@@ -474,18 +474,18 @@ function installXhrInterceptor() {
   XHR.prototype.open = function (this: TrackedXHR, ...args: unknown[]) {
     const urlArg = args[1];
     this.__douyinRequestUrl =
-      typeof urlArg === "string"
+      typeof urlArg === 'string'
         ? urlArg
         : urlArg != null
           ? String(urlArg)
-          : "";
-    return open.apply(this, args as Parameters<XMLHttpRequest["open"]>);
+          : '';
+    return open.apply(this, args as Parameters<XMLHttpRequest['open']>);
   };
 
   XHR.prototype.send = function (this: TrackedXHR, ...args: unknown[]) {
-    const requestUrl = this.__douyinRequestUrl ?? "";
+    const requestUrl = this.__douyinRequestUrl ?? '';
     if (!getDouyinApiInfo(requestUrl)) {
-      return send.apply(this, args as Parameters<XMLHttpRequest["send"]>);
+      return send.apply(this, args as Parameters<XMLHttpRequest['send']>);
     }
 
     let handled = false;
@@ -496,15 +496,15 @@ function installXhrInterceptor() {
       try {
         let payload: unknown = null;
 
-        if (this.responseType === "json" && this.response) {
+        if (this.responseType === 'json' && this.response) {
           payload = this.response;
-        } else if (typeof this.response === "string" && this.response) {
+        } else if (typeof this.response === 'string' && this.response) {
           payload = JSON.parse(this.response) as unknown;
-        } else if (typeof this.responseText === "string" && this.responseText) {
+        } else if (typeof this.responseText === 'string' && this.responseText) {
           payload = JSON.parse(this.responseText) as unknown;
         }
 
-        if (!payload || typeof payload !== "object") return;
+        if (!payload || typeof payload !== 'object') return;
 
         handled = true;
         cachePlayableUrl(requestUrl, payload);
@@ -523,19 +523,19 @@ function installXhrInterceptor() {
       }
     }, 50);
 
-    this.addEventListener("readystatechange", () => {
+    this.addEventListener('readystatechange', () => {
       if (this.readyState === 4) {
         tryCapture();
         clearInterval(timer);
       }
     });
-    this.addEventListener("load", tryCapture);
-    this.addEventListener("loadend", () => {
+    this.addEventListener('load', tryCapture);
+    this.addEventListener('loadend', () => {
       tryCapture();
       clearInterval(timer);
     });
 
-    return send.apply(this, args as Parameters<XMLHttpRequest["send"]>);
+    return send.apply(this, args as Parameters<XMLHttpRequest['send']>);
   };
 }
 
