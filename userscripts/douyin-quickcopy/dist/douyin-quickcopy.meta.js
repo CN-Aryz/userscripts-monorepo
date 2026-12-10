@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖音播放链接快速复制
 // @namespace    https://github.com/CN-Aryz
-// @version      1.0.5
+// @version      1.0.6
 // @author       Aryz
 // @description  在抖音视频页快速复制当前视频的播放链接（优先 MP4/H264）
 // @license      MIT

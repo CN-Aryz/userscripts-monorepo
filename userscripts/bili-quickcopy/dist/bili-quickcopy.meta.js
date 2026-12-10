@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         B站VRChat链接复制（下拉选项版）
 // @namespace    https://github.com/CN-Aryz
-// @version      1.0.3
+// @version      1.0.4
 // @author       Aryz
 // @description  B站VRChat链接复制（下拉选项版）
 // @license      MIT

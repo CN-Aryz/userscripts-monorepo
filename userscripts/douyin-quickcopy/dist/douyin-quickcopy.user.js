@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抖音播放链接快速复制
 // @namespace    https://github.com/CN-Aryz
-// @version      1.0.5
+// @version      1.0.6
 // @author       Aryz
 // @description  在抖音视频页快速复制当前视频的播放链接（优先 MP4/H264）
 // @license      MIT
@@ -20,6 +20,7 @@
   'use strict';
 
   var _GM_setClipboard = /* @__PURE__ */ (() => typeof GM_setClipboard != "undefined" ? GM_setClipboard : void 0)();
+  var _unsafeWindow = /* @__PURE__ */ (() => typeof unsafeWindow != "undefined" ? unsafeWindow : void 0)();
   async function copyText(text) {
     try {
       _GM_setClipboard(text, "text");
@@ -72,8 +73,8 @@
   let resetMainButtonTimer = null;
   let lastObservedHref = "";
   function getTargetWindow() {
-    if (typeof unsafeWindow !== "undefined") {
-      return unsafeWindow;
+    if (typeof _unsafeWindow !== "undefined") {
+      return _unsafeWindow;
     }
     return window;
   }
@@ -110,8 +111,7 @@
   function pickPreferredUrl(urlList) {
     if (!Array.isArray(urlList)) return null;
     const cleaned = urlList.filter((url) => Boolean(url));
-    if (cleaned.length === 0) return null;
-    return cleaned.find((url) => url.includes("/aweme/v1/play/?")) ?? cleaned[0];
+    return cleaned.find((url) => url.includes("/aweme/v1/play/?")) ?? cleaned[0] ?? null;
   }
   function getMostCompatiblePlayUrl(video) {
     var _a, _b, _c;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         B站VRChat链接复制（下拉选项版）
 // @namespace    https://github.com/CN-Aryz
-// @version      1.0.3
+// @version      1.0.4
 // @author       Aryz
 // @description  B站VRChat链接复制（下拉选项版）
 // @license      MIT
@@ -53,10 +53,10 @@
     { label: "Aryz", prefix: "https://vrc.aryz.win/bilibili/" }
   ];
   function getQueryString(name) {
+    var _a;
     const reg = new RegExp(`(^|&)${name}=([^&]*)(&|$)`, "i");
-    const result = window.location.search.slice(1).match(reg);
-    if (!result) return null;
-    return decodeURIComponent(result[2]);
+    const value = (_a = window.location.search.slice(1).match(reg)) == null ? void 0 : _a[2];
+    return value === void 0 ? null : decodeURIComponent(value);
   }
   function getUrlParameter() {
     const videoRe = /^.*(BV[0-9a-zA-Z]+).*$/;
@@ -64,11 +64,11 @@
     const video = videoRe.exec(window.location.pathname);
     const live = liveRe.exec(window.location.pathname);
     let parameter = "";
-    if (video && video.length === 2) {
+    if (video == null ? void 0 : video[1]) {
       parameter = video[1];
       const page = getQueryString("p");
       if (page) parameter = `${parameter}/${page}`;
-    } else if (live && live.length === 2) {
+    } else if (live == null ? void 0 : live[1]) {
       parameter = live[1];
     }
     return parameter;
